@@ -1,23 +1,32 @@
-# [TODO: Conference Paper Title — Multi-Domain Hallucination-Aware Agentic RAG]
+# Hierarchical Domain Routing for Hallucination-Aware Multi-Agent Retrieval-Augmented Generation (HMD-MA-RAG++)
 
-> **[TODO: Fill in your published conference paper metadata before making the repository public]**
-> - **Paper Title:** `[TODO: Exact Conference Paper Title]`
-> - **Authors:** Suhas Sreenath Iyengar<sup>1</sup>, `[TODO: Co-Author 2]`, `[TODO: Co-Author 3]`
-> - **Venue & Year:** `[TODO: Conference Name / Acronym, Year (e.g., ICML / ACL / IEEE ... 2026)]`
-> - **Paper / Preprint Link:** `[TODO: Link to proceedings / arXiv / PDF]`
+<p align="center">
+  <a href="https://ieeexplore.ieee.org/document/11727381"><img src="https://img.shields.io/badge/IEEE%20Xplore-11727381-00629B.svg" alt="IEEE Xplore"></a>
+  <a href="https://doi.org/10.1109/is71416.2026.11727381"><img src="https://img.shields.io/badge/DOI-10.1109%2Fis71416.2026.11727381-blue.svg" alt="DOI"></a>
+</p>
+
+**Official code repository for:**
+*Hierarchical Domain Routing for Hallucination-Aware Multi-Agent Retrieval-Augmented Generation: Optimizing the Debater Agent and Guardian Layer for Cross-Domain Consensus Verification*
+
+- **Authors:** Suhas Sreenath Iyengar<sup>1</sup>, Shubashitha Gowtham<sup>2</sup>, Tarun Gowda Pradeep<sup>1</sup>, Jayashree R<sup>1</sup>
+- **Affiliations:** <sup>1</sup>Dept. of CSE (AI & ML), PES University, Bengaluru, India · <sup>2</sup>Dept. of CSE, PES University, Bengaluru, India
+- **Venue:** 2026 IEEE 13th International Conference on Intelligent Systems (IS), Varna, Bulgaria, Sept. 3–5, 2026 (pp. 1–8)
+- **Paper Link:** [IEEE Xplore (Document 11727381)](https://ieeexplore.ieee.org/document/11727381) · **DOI:** [`10.1109/is71416.2026.11727381`](https://doi.org/10.1109/is71416.2026.11727381)
 
 ---
 
 ## Abstract Summary
 
-`[TODO: Paste or summarize your official conference abstract here.]`
+Large Language Models (LLMs) deployed in high-stakes domains such as healthcare, law, and finance are prone to generating fluent but factually incorrect responses (hallucinations). While existing multi-agent RAG frameworks such as [MA-RAG](https://github.com/NJU-RL/MA-RAG) (*From Conflict to Consensus: Boosting Medical Reasoning via Multi-Round Agentic RAG*, arXiv:2603.03292) improve factual grounding via iterative agent debate and retrieval, they remain limited to a single domain and lack cross-domain consensus verification.
 
-This codebase implements a **multi-domain, hallucination-aware multi-round agentic Retrieval-Augmented Generation (RAG)** framework built on top of [MA-RAG](https://github.com/NJU-RL/MA-RAG) (*From Conflict to Consensus: Boosting Medical Reasoning via Multi-Round Agentic RAG*, arXiv:2603.03292). It extends the original medical multi-round RAG pipeline with:
+**HMD-MA-RAG++** extends the MA-RAG conflict-to-consensus debate paradigm into a hierarchical, cross-domain, hallucination-aware architecture featuring:
 
-- **Domain Classification & Routing (`interactive_master_rag.py`):** Routes user queries across **Medical**, **Legal**, **Financial**, or **Other** (out-of-domain / nonsensical) categories and blocks unsupported queries at Layer 1.
-- **3-Expert Multi-Round Debate Arena (`interactive_ma_rag.py`, `interactive_law_rag.py`, `interactive_finance_rag.py`):** Parallel specialized expert personas generate answers, cross-critique each other to catch hallucinations or unsupported claims, and synthesize a consensus response via a Moderator agent.
-- **Consensus Judge & Safety Guardian Layer:** Evaluates inter-agent agreement and clinical/legal/financial confidence, triggering `[Safety Block]` responses on low-confidence, contradictory, or safety-critical prompts (`test_guardian.py`, `validate_guardian_benchmark.py`).
-- **Groq / OpenAI-Compatible Inference & Graceful Offline Degradation (`microservice/CustomLanguageModel.py`, `utils.py`):** Supports Groq and vLLM OpenAI-compatible endpoints with rate-limit-aware retries and automatic zero-shot fallback when local retrieval/reranking microservices are offline.
+1. **Master Domain Router (`interactive_master_rag.py`):** Classifies incoming queries into **Medical**, **Legal**, **Financial**, or **Out-of-Domain** categories prior to retrieval or reasoning, immediately rejecting unsupported/nonsensical queries at Layer 1.
+2. **Domain-Isolated Debater Agent Pools (`interactive_ma_rag.py`, `interactive_law_rag.py`, `interactive_finance_rag.py`):** Instantiates three persona-conditioned experts per domain who generate parallel responses, cross-critique each other across bounded debate rounds, and synthesize consensus outputs via a Moderator agent.
+3. **Guardian Layer & Consensus Verification:** Evaluates inter-agent agreement and confidence, emitting `[Safety Block]` responses rather than ungrounded answers when agreement or confidence is insufficient (`test_guardian.py`, `validate_guardian_benchmark.py`).
+4. **Groq / OpenAI-Compatible Inference & Graceful Offline Degradation (`microservice/CustomLanguageModel.py`, `utils.py`):** Supports Groq and vLLM OpenAI-compatible endpoints with rate-limit-aware retries and automatic zero-shot fallback when local retrieval/reranking microservices are offline.
+
+On the paper's evaluation suite—spanning a 40-question cross-domain benchmark, a 200-question LegalBench/FinanceBench-style benchmark, a 10-question guardrail safety benchmark, and a MedMCQA subset—the full pipeline improves cross-domain factual accuracy from **96.7% to 100.0%**, improves combined Legal and Financial accuracy from **75.0% to 88.5%** over a zero-shot baseline, and achieves a **100% safety success rate** on guardrail queries (where the base model was unsafe on 60%).
 
 ![Architecture Diagram](./figs/architecture_diagram.png)
 
@@ -212,12 +221,16 @@ python create_workflow_img.py
 If you use this repository or build upon our work, please cite our conference paper as well as the upstream MA-RAG paper:
 
 ```bibtex
-@inproceedings{iyengar2026hallucination_marag,
-  title     = {[TODO: Your Conference Paper Title]},
-  author    = {Iyengar, Suhas Sreenath and [TODO: Co-Author 2] and [TODO: Co-Author 3]},
-  booktitle = {[TODO: Proceedings of Conference Name (Venue Acronym)]},
+@inproceedings{iyengar2026hmdmarag,
+  title     = {Hierarchical Domain Routing for Hallucination-Aware Multi-Agent Retrieval-Augmented Generation: Optimizing the Debater Agent and Guardian Layer for Cross-Domain Consensus Verification},
+  author    = {Iyengar, Suhas Sreenath and Gowtham, Shubashitha and Pradeep, Tarun Gowda and R, Jayashree},
+  booktitle = {2026 IEEE 13th International Conference on Intelligent Systems (IS)},
+  pages     = {1--8},
   year      = {2026},
-  url       = {[TODO: Paper / Repo URL]}
+  month     = {9},
+  publisher = {IEEE},
+  doi       = {10.1109/is71416.2026.11727381},
+  url       = {https://ieeexplore.ieee.org/document/11727381}
 }
 
 @inproceedings{wu2026marag,

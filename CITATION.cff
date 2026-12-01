@@ -1,37 +1,58 @@
 cff-version: 1.2.0
-message: "If you use this software or benchmark extensions, please cite our conference paper as well as the upstream MA-RAG work."
-title: "TODO: Your Conference Paper Title (Hallucination-Aware Multi-Domain Agentic RAG)"
+message: "If you use this software or benchmark extensions, please cite our IEEE IS 2026 paper as well as the upstream MA-RAG work."
+title: "HMD-MA-RAG++: Hierarchical Domain Routing for Hallucination-Aware Multi-Agent Retrieval-Augmented Generation"
 type: software
 authors:
   - family-names: "Iyengar"
     given-names: "Suhas Sreenath"
     email: "suhassiyengar@gmail.com"
-    # orcid: "https://orcid.org/0000-0000-0000-0000"
-    # affiliation: "TODO: Your Institution"
-  # - family-names: "TODO-CoAuthor-Last"
-  #   given-names: "TODO-CoAuthor-First"
-  #   affiliation: "TODO: Co-Author Institution"
+    affiliation: "Dept. of CSE (AI & ML), PES University, Bengaluru, India"
+  - family-names: "Gowtham"
+    given-names: "Shubashitha"
+    affiliation: "Dept. of CSE, PES University, Bengaluru, India"
+  - family-names: "Pradeep"
+    given-names: "Tarun Gowda"
+    affiliation: "Dept. of CSE (AI & ML), PES University, Bengaluru, India"
+  - family-names: "R"
+    given-names: "Jayashree"
+    affiliation: "Dept. of CSE (AI & ML), PES University, Bengaluru, India"
 license: "Apache-2.0"
 repository-code: "https://github.com/suhassiyengar/Medical_Hallucination_Aware_RAG"
+url: "https://ieeexplore.ieee.org/document/11727381"
+doi: "10.1109/is71416.2026.11727381"
 keywords:
   - retrieval-augmented generation
   - multi-agent debate
   - hallucination detection
+  - hierarchical domain routing
   - medical ai
   - legal ai
   - financial ai
 preferred-citation:
   type: conference-paper
-  title: "TODO: Your Conference Paper Title"
+  title: "Hierarchical Domain Routing for Hallucination-Aware Multi-Agent Retrieval-Augmented Generation: Optimizing the Debater Agent and Guardian Layer for Cross-Domain Consensus Verification"
   authors:
     - family-names: "Iyengar"
       given-names: "Suhas Sreenath"
-    # - family-names: "TODO-CoAuthor-Last"
-    #   given-names: "TODO-CoAuthor-First"
-  collection-title: "Proceedings of TODO: Conference Name and Acronym"
+      affiliation: "PES University, Bengaluru, India"
+    - family-names: "Gowtham"
+      given-names: "Shubashitha"
+      affiliation: "PES University, Bengaluru, India"
+    - family-names: "Pradeep"
+      given-names: "Tarun Gowda"
+      affiliation: "PES University, Bengaluru, India"
+    - family-names: "R"
+      given-names: "Jayashree"
+      affiliation: "PES University, Bengaluru, India"
+  collection-title: "2026 IEEE 13th International Conference on Intelligent Systems (IS)"
+  publisher:
+    name: "IEEE"
   year: 2026
-  # doi: "TODO: 10.xxxx/xxxxxx"
-  # url: "https://TODO-paper-url"
+  month: 9
+  start: 1
+  end: 8
+  doi: "10.1109/is71416.2026.11727381"
+  url: "https://ieeexplore.ieee.org/document/11727381"
 references:
   - type: conference-paper
     title: "From Conflict to Consensus: Boosting Medical Reasoning via Multi-Round Agentic RAG"
