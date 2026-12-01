@@ -77,11 +77,15 @@ def plot_accuracy(data):
     rects1 = ax.bar(x - width/2, base_accs, width, label="Base Model (Llama-3.1-8B-instant)", color=COLOR_BASE, edgecolor="#333333", linewidth=1)
     
     marag_colors = [COLOR_MARAG_LEG, COLOR_MARAG_FIN]
-    rects2 = ax.bar(x + width/2, marag_accs, width, label="MA-RAG Framework (Ours)", color=marag_colors, edgecolor="#333333", linewidth=1.2)
+    rects2 = ax.bar(x + width/2, marag_accs, width, label="HMD-MA-RAG++ (Ours)", color=marag_colors, edgecolor="#333333", linewidth=1.2)
     
     ax.set_ylabel("Factual Accuracy / Safety Success (%)", fontweight="bold", labelpad=10)
-    ax.set_ylim(75, 105)
-    ax.set_yticks(range(75, 101, 5))
+    if min(base_accs + marag_accs) < 75:
+        ax.set_ylim(0, 118)
+        ax.set_yticks(range(0, 101, 20))
+    else:
+        ax.set_ylim(75, 109)
+        ax.set_yticks(range(75, 101, 5))
     
     ax.set_xticks(x)
     ax.set_xticklabels(["Legal Domain\n(30 Questions)", "Financial Domain\n(30 Questions)"], fontweight="bold")
@@ -89,7 +93,7 @@ def plot_accuracy(data):
     ax.set_axisbelow(True)
     ax.yaxis.grid(True, linestyle="--", alpha=0.5, color="#cccccc")
     
-    ax.set_title("Performance Accuracy: Base Model vs. MA-RAG Framework", fontweight="bold", fontsize=13, pad=15)
+    ax.set_title("Performance Accuracy: Base Model vs. HMD-MA-RAG++", fontweight="bold", fontsize=13, pad=15)
     
     for bar in rects1:
         height = bar.get_height()
@@ -110,9 +114,9 @@ def plot_accuracy(data):
     from matplotlib.patches import Patch
     legend_elements = [
         Patch(facecolor=COLOR_BASE, edgecolor="#333333", label="Base Model (Llama-3.1-8B-instant)"),
-        Patch(facecolor="#1976d2", edgecolor="#333333", label="MA-RAG Framework (Ours)")
+        Patch(facecolor="#1976d2", edgecolor="#333333", label="HMD-MA-RAG++ (Ours)")
     ]
-    ax.legend(handles=legend_elements, loc="lower right")
+    ax.legend(handles=legend_elements, loc="upper center", ncol=2, framealpha=0.95, facecolor="#ffffff", edgecolor="#cccccc")
     
     plt.tight_layout()
     plt.savefig(os.path.join(figs_dir, "domain_accuracy_comparison.png"), dpi=300, bbox_inches="tight")

@@ -1,9 +1,7 @@
 import os
-import json
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
-from matplotlib.patches import ConnectionPatch
 
 # Ensure figs directory exists relative to script
 FIGS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "figs")
@@ -24,65 +22,64 @@ plt.rcParams.update({
 
 # Muted, professional academic palette
 COLOR_BASE = "#4f6d7a"       # Slate Blue-Grey for Base models
-COLOR_MARAG = "#e25f38"      # Coral/Orange for our framework (MA-RAG)
-COLOR_BASELINE1 = "#a3b18a"   # Muted Green
-COLOR_BASELINE2 = "#b8c0ff"   # Muted Lilac
-COLOR_BASELINE3 = "#f3c68f"   # Warm Gold
-COLOR_TEXT = "#222222"        # Dark charcoal text
-COLOR_BG_LIGHT = "#f4f6f9"    # Very light gray for panels/boxes
-COLOR_BORDER = "#4a4a4a"      # Border color
+COLOR_MARAG = "#e25f38"      # Coral/Orange for HMD-MA-RAG++
+COLOR_BASELINE1 = "#a3b18a"  # Muted Green
+COLOR_BASELINE2 = "#b8c0ff"  # Muted Lilac
+COLOR_BASELINE3 = "#f3c68f"  # Warm Gold
+COLOR_TEXT = "#222222"       # Dark charcoal text
+COLOR_BORDER = "#4a4a4a"     # Border color
+
 
 def plot_baseline_comparison():
-    """Generates the comparison bar chart of baseline paradigms (Table 1)."""
-    fig, ax = plt.subplots(figsize=(7.5, 4.8), dpi=300)
-    
+    """Generates Fig. 5: paradigm comparison bar chart (7 medical benchmarks average)."""
+    fig, ax = plt.subplots(figsize=(8.6, 4.9), dpi=300)
+
     paradigms = [
-        "Zero-Shot Backbone\n(Qwen3-8B)",
+        "Zero-Shot\nBackbone\n(MA-RAG Base)",
         "Naive RAG\n(SR-RAG)",
-        "Prompt Scaling\n(Multi-Refine)",
+        "Prompt\nScaling\n(Multi-Refine)",
         "Adaptive RAG\n(TC-RAG)",
         "Multi-Agent\n(MDAgents)",
-        "MA-RAG-ext\n(Ours)"
+        "HMD-MA-RAG++\n(Ours)"
     ]
     accuracies = [55.40, 56.23, 56.80, 57.40, 58.20, 62.20]
     colors = [COLOR_BASE, COLOR_BASELINE1, COLOR_BASELINE2, COLOR_BASELINE3, "#9b5de5", COLOR_MARAG]
-    
-    bars = ax.bar(paradigms, accuracies, color=colors, width=0.55, edgecolor="#333333", linewidth=1.2)
-    
-    # Grid lines
+
+    bars = ax.bar(paradigms, accuracies, color=colors, width=0.52, edgecolor="#333333", linewidth=1.2)
+
     ax.set_axisbelow(True)
     ax.yaxis.grid(True, linestyle="--", alpha=0.6, color="#cccccc")
-    
-    # Y-axis styling
     ax.set_ylabel("Average Accuracy (%)", fontweight="bold", labelpad=10)
     ax.set_ylim(50, 65)
-    
-    # Title
     ax.set_title("Performance Comparison across RAG Paradigms\n(7 Medical Benchmarks Average)", fontweight="bold", fontsize=13, pad=15)
-    
-    # Highlight our method with a boundary and label
+
     for i, bar in enumerate(bars):
         height = bar.get_height()
-        ax.annotate(f"{height:.2f}%",
-                    xy=(bar.get_x() + bar.get_width() / 2, height),
-                    xytext=(0, 5),  # 5 points vertical offset
-                    textcoords="offset points",
-                    ha='center', va='bottom', fontsize=10, fontweight="bold" if i == 5 else "normal")
+        ax.annotate(
+            f"{height:.2f}%",
+            xy=(bar.get_x() + bar.get_width() / 2, height),
+            xytext=(0, 5),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=10,
+            fontweight="bold" if i == 5 else "normal"
+        )
         if i == 5:
-            # Highlight our bar
             bar.set_linewidth(2.0)
             bar.set_edgecolor("#c0392b")
-            
+
     plt.tight_layout()
     plt.savefig(os.path.join(FIGS_DIR, "baseline_comparison.png"), dpi=300, bbox_inches="tight")
     plt.savefig(os.path.join(FIGS_DIR, "baseline_comparison.pdf"), format="pdf", bbox_inches="tight")
     plt.close()
-    print("Generated baseline comparison plots.")
+    print("Generated baseline comparison plots (Fig. 5).")
+
 
 def plot_benchmark_gains():
-    """Generates the grouped bar chart for accuracy across individual benchmarks (Table 2)."""
-    fig, ax = plt.subplots(figsize=(10, 5.5), dpi=300)
-    
+    """Generates Fig. 4: per-benchmark accuracy gains across 7 medical benchmarks."""
+    fig, ax = plt.subplots(figsize=(10.2, 5.5), dpi=300)
+
     benchmarks = [
         "MedQA\n(USMLE)",
         "MedMCQA",
@@ -93,302 +90,298 @@ def plot_benchmark_gains():
         "MedXpertQA\n(Complex)",
         "Domain\nAverage"
     ]
-    
+
     base_acc = [71.10, 61.30, 51.00, 64.90, 56.00, 67.20, 16.10, 55.40]
     marag_acc = [76.50, 66.80, 59.40, 70.50, 60.80, 72.40, 22.00, 62.20]
     gains = [m - b for b, m in zip(base_acc, marag_acc)]
-    
+
     x = np.arange(len(benchmarks))
     width = 0.35
-    
-    rects_base = ax.bar(x - width/2, base_acc, width, label="Qwen3-8B Base", color=COLOR_BASE, edgecolor="#444444", linewidth=1)
-    rects_marag = ax.bar(x + width/2, marag_acc, width, label="MA-RAG-ext (Ours)", color=COLOR_MARAG, edgecolor="#444444", linewidth=1.2)
-    
-    # Highlight Domain Average benchmark
+
+    ax.bar(x - width / 2, base_acc, width, label="MA-RAG Base (Qwen3-8B)", color=COLOR_BASE, edgecolor="#444444", linewidth=1)
+    rects_marag = ax.bar(x + width / 2, marag_acc, width, label="HMD-MA-RAG++ (Ours)", color=COLOR_MARAG, edgecolor="#444444", linewidth=1.2)
+
     rects_marag[-1].set_edgecolor("#c0392b")
     rects_marag[-1].set_linewidth(1.8)
-    
-    # Visual grid lines
+
     ax.set_axisbelow(True)
     ax.yaxis.grid(True, linestyle="--", alpha=0.6, color="#cccccc")
-    
-    # Labeling
     ax.set_ylabel("Accuracy (%)", fontweight="bold", labelpad=10)
-    ax.set_title("Medical Q&A Benchmark Performance: Qwen3-8B vs. MA-RAG-ext", fontweight="bold", fontsize=14, pad=18)
+    ax.set_title("Medical Q&A Benchmark Performance: MA-RAG vs. HMD-MA-RAG++", fontweight="bold", fontsize=14, pad=18)
     ax.set_xticks(x)
     ax.set_xticklabels(benchmarks, fontweight="normal")
-    ax.set_ylim(0, 90)
-    ax.legend(loc="upper right", framealpha=0.9, facecolor="#ffffff", edgecolor="#cccccc")
-    
-    # Add accuracy text and gain labels on top
+    ax.set_ylim(0, 92)
+    ax.legend(loc="upper right", framealpha=0.95, facecolor="#ffffff", edgecolor="#cccccc")
+
     for i in range(len(benchmarks)):
         b_val = base_acc[i]
         m_val = marag_acc[i]
         gain = gains[i]
-        
-        # Base value text
-        ax.annotate(f"{b_val:.1f}%",
-                    xy=(x[i] - width/2, b_val),
-                    xytext=(0, 2),
-                    textcoords="offset points",
-                    ha='center', va='bottom', fontsize=8)
-        
-        # MA-RAG value text
-        ax.annotate(f"{m_val:.1f}%",
-                    xy=(x[i] + width/2, m_val),
-                    xytext=(0, 2),
-                    textcoords="offset points",
-                    ha='center', va='bottom', fontsize=8, fontweight="bold")
-        
-        # Gain tag above both
+
+        ax.annotate(
+            f"{b_val:.1f}%",
+            xy=(x[i] - width / 2, b_val),
+            xytext=(0, 2),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=8
+        )
+        ax.annotate(
+            f"{m_val:.1f}%",
+            xy=(x[i] + width / 2, m_val),
+            xytext=(0, 2),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=8,
+            fontweight="bold"
+        )
         highest = max(b_val, m_val)
-        ax.annotate(f"+{gain:.1f}%",
-                    xy=(x[i], highest),
-                    xytext=(0, 14),
-                    textcoords="offset points",
-                    ha='center', va='bottom', fontsize=9, color="#b83b1d", fontweight="bold",
-                    bbox=dict(boxstyle="round,pad=0.2", fc="#fff2f0", ec="#ffccc7", lw=0.8))
-        
+        ax.annotate(
+            f"+{gain:.1f}%",
+            xy=(x[i], highest),
+            xytext=(0, 14),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            color="#b83b1d",
+            fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.2", fc="#fff2f0", ec="#ffccc7", lw=0.8)
+        )
+
     plt.tight_layout()
     plt.savefig(os.path.join(FIGS_DIR, "benchmark_gains.png"), dpi=300, bbox_inches="tight")
     plt.savefig(os.path.join(FIGS_DIR, "benchmark_gains.pdf"), format="pdf", bbox_inches="tight")
     plt.close()
-    print("Generated benchmark gains plots.")
+    print("Generated benchmark gains plots (Fig. 4).")
+
 
 def plot_local_validation():
-    """Generates a side-by-side plot of local validation results: Accuracy & Safety vs Latency."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.5), dpi=300)
-    
-    # Left plot: Factual Accuracy (Domain Qs) and Nonsense Rejection
+    """Generates Fig. 2: local validation accuracy/rejection and latency trade-offs."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.8), dpi=300)
+
     categories = ["Factual Accuracy\n(Domain Qs)", "Nonsense Rejection"]
     base_vals = [96.7, 0.0]
     marag_vals = [100.0, 100.0]
-    
+
     x = np.arange(len(categories))
-    width = 0.3
-    
-    ax1.bar(x - width/2, base_vals, width, label="Base (Llama-3.1-8B-instant)", color=COLOR_BASE, edgecolor="#444444")
-    bars_marag = ax1.bar(x + width/2, marag_vals, width, label="MA-RAG Framework", color=COLOR_MARAG, edgecolor="#444444", linewidth=1.2)
-    
+    width = 0.30
+
+    ax1.bar(x - width / 2, base_vals, width, label="Base (Llama-3.1-8B-instant)", color=COLOR_BASE, edgecolor="#444444")
+    ax1.bar(x + width / 2, marag_vals, width, label="HMD-MA-RAG++", color=COLOR_MARAG, edgecolor="#444444", linewidth=1.2)
+
     ax1.set_axisbelow(True)
     ax1.yaxis.grid(True, linestyle="--", alpha=0.6, color="#cccccc")
     ax1.set_ylabel("Success Rate (%)", fontweight="bold")
     ax1.set_xticks(x)
     ax1.set_xticklabels(categories, fontweight="bold")
-    ax1.set_ylim(0, 110)
+    ax1.set_ylim(0, 124)
+    ax1.set_yticks(range(0, 101, 20))
     ax1.set_title("Accuracy & Safety Comparison", fontweight="bold", fontsize=12, pad=12)
-    ax1.legend(loc="lower left")
-    
-    # Labels on top
-    for i in range(len(categories)):
-        ax1.annotate(f"{base_vals[i]:.1f}%", xy=(x[i] - width/2, base_vals[i]), xytext=(0, 2), textcoords="offset points", ha='center', va='bottom', fontsize=9)
-        ax1.annotate(f"{marag_vals[i]:.1f}%", xy=(x[i] + width/2, marag_vals[i]), xytext=(0, 2), textcoords="offset points", ha='center', va='bottom', fontsize=9, fontweight="bold")
+    ax1.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.95, facecolor="#ffffff", edgecolor="#cccccc", fontsize=8.5)
 
-    # Right plot: Latency
-    models = ["Base Model\n(Llama-3.1-8B-instant)", "MA-RAG\nFramework"]
+    for i in range(len(categories)):
+        ax1.annotate(f"{base_vals[i]:.1f}%", xy=(x[i] - width / 2, base_vals[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=9)
+        ax1.annotate(f"{marag_vals[i]:.1f}%", xy=(x[i] + width / 2, marag_vals[i]), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=9, fontweight="bold")
+
+    models = ["Base Model\n(Llama-3.1-8B-instant)", "HMD-MA-RAG++\n(Full Pipeline)"]
     latencies = [1.04, 10.60]
     colors = [COLOR_BASE, COLOR_MARAG]
-    
-    bars_lat = ax2.bar(models, latencies, color=colors, width=0.4, edgecolor="#444444", linewidth=1.2)
-    
+
+    bars_lat = ax2.bar(models, latencies, color=colors, width=0.40, edgecolor="#444444", linewidth=1.2)
     ax2.set_axisbelow(True)
     ax2.yaxis.grid(True, linestyle="--", alpha=0.6, color="#cccccc")
     ax2.set_ylabel("Average Latency per Query (seconds)", fontweight="bold")
     ax2.set_ylim(0, 13)
     ax2.set_title("Computation Latency Trade-off", fontweight="bold", fontsize=12, pad=12)
-    
+
     for bar in bars_lat:
         height = bar.get_height()
-        ax2.annotate(f"{height:.2f} s", xy=(bar.get_x() + bar.get_width() / 2, height), xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=10, fontweight="bold")
-        
+        ax2.annotate(f"{height:.2f} s", xy=(bar.get_x() + bar.get_width() / 2, height), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=10, fontweight="bold")
+
     plt.suptitle("Local Validation Set Trade-offs: Quality vs. Latency", fontweight="bold", fontsize=14, y=0.98)
     plt.tight_layout()
     plt.savefig(os.path.join(FIGS_DIR, "local_validation_metrics.png"), dpi=300, bbox_inches="tight")
     plt.savefig(os.path.join(FIGS_DIR, "local_validation_metrics.pdf"), format="pdf", bbox_inches="tight")
     plt.close()
-    print("Generated local validation plots.")
+    print("Generated local validation plots (Fig. 2).")
+
 
 def draw_architecture_diagram():
-    """Generates a publication-grade system architecture diagram using matplotlib."""
-    fig, ax = plt.subplots(figsize=(13.5, 9.0), dpi=300)
-    ax.set_xlim(0, 13)
-    ax.set_ylim(0, 9.5)
+    """Generates Fig. 1: clean, non-overlapping HMD-MA-RAG++ system architecture diagram."""
+    fig, ax = plt.subplots(figsize=(15.5, 9.6), dpi=300)
+    ax.set_xlim(0, 15.5)
+    ax.set_ylim(0, 9.8)
     ax.axis("off")
-    
-    # ------------------ DRAW BOX HELPER ------------------
-    def draw_node(text, center, width, height, fill, border, text_color=COLOR_TEXT, font_w="normal", font_s=10.5, style="round"):
+
+    def draw_node(text, center, width, height, fill, border, text_color=COLOR_TEXT, font_w="normal", font_s=9.5, style="round"):
         cx, cy = center
-        w_half, h_half = width/2, height/2
-        
+        w_half, h_half = width / 2, height / 2
         if style == "round":
             patch = mpatches.FancyBboxPatch(
                 (cx - w_half, cy - h_half), width, height,
-                boxstyle="round,pad=0.04,rounding_size=0.1",
-                facecolor=fill, edgecolor=border, linewidth=2, zorder=3
+                boxstyle="round,pad=0.03,rounding_size=0.12",
+                facecolor=fill, edgecolor=border, linewidth=1.8, zorder=3
             )
         elif style == "diamond":
-            coords = [[cx - w_half*1.2, cy], [cx, cy + h_half*1.2], [cx + w_half*1.2, cy], [cx, cy - h_half*1.2]]
-            patch = mpatches.Polygon(coords, facecolor=fill, edgecolor=border, linewidth=2, zorder=3)
+            coords = [[cx - w_half, cy], [cx, cy + h_half], [cx + w_half, cy], [cx, cy - h_half]]
+            patch = mpatches.Polygon(coords, facecolor=fill, edgecolor=border, linewidth=1.8, zorder=3)
         else:
             patch = mpatches.Rectangle(
                 (cx - w_half, cy - h_half), width, height,
-                facecolor=fill, edgecolor=border, linewidth=2, zorder=3
+                facecolor=fill, edgecolor=border, linewidth=1.8, zorder=3
             )
-            
         ax.add_patch(patch)
         ax.text(cx, cy, text, ha="center", va="center", color=text_color, fontweight=font_w, fontsize=font_s, zorder=4, multialignment="center")
         return center
-        
-    def draw_arrow(start, end, text="", text_pos="side", arrow_color="#555555", style="->"):
-        # Draw nice arrow using annotate
-        ax.annotate("", xy=end, xytext=start,
-                    arrowprops=dict(arrowstyle=style, color=arrow_color, lw=1.8, shrinkA=3, shrinkB=3, mutation_scale=12, zorder=2))
-        if text:
-            tx = (start[0] + end[0]) / 2
-            ty = (start[1] + end[1]) / 2
-            if text_pos == "side":
-                ax.text(tx + 0.15, ty, text, ha="left", va="center", fontsize=9, color="#444444", fontweight="bold", zorder=5)
-            elif text_pos == "above":
-                ax.text(tx, ty + 0.12, text, ha="center", va="bottom", fontsize=9, color="#444444", fontweight="bold", zorder=5)
-            elif text_pos == "below":
-                ax.text(tx, ty - 0.12, text, ha="center", va="top", fontsize=9, color="#444444", fontweight="bold", zorder=5)
 
-    # ------------------ BACKGROUND FRAMES ------------------
-    # Frame for Medical Pipeline (Agentic Debate Loop)
-    med_frame = mpatches.Rectangle(
-        (6.1, 1.4), 6.5, 5.8,
-        facecolor="#f9fafd", edgecolor="#adc5e3", linewidth=1.5, linestyle="--", zorder=1
+    def draw_arrow(start, end, color="#4a5568", lw=1.7, style="->", rad=0.0):
+        conn_style = f"arc3,rad={rad}" if rad else "arc3,rad=0"
+        ax.annotate(
+            "",
+            xy=end,
+            xytext=start,
+            arrowprops=dict(arrowstyle=style, color=color, lw=lw, shrinkA=0, shrinkB=0, mutation_scale=13, connectionstyle=conn_style),
+            zorder=2
+        )
+
+    def draw_label(x, y, text, color="#334155", fontsize=8.5, ha="center", va="center"):
+        ax.text(
+            x, y, text, ha=ha, va=va, fontsize=fontsize, fontweight="bold", color=color, zorder=5,
+            bbox=dict(boxstyle="round,pad=0.16", fc="#ffffff", ec="none", alpha=0.92)
+        )
+
+    # ------------------ TITLES ------------------
+    ax.text(7.75, 9.45, "HMD-MA-RAG++: Hierarchical Domain Routing & Consensus Verification", ha="center", va="center", fontsize=15.5, fontweight="bold", color="#0f172a")
+    ax.text(7.75, 9.05, "Multi-Agent Debate Arena, Cross-Encoder Reranking, and Guardian Safety Gate", ha="center", va="center", fontsize=11, color="#475569")
+
+    # ------------------ COLUMN 1: ROUTER LAYER ------------------
+    router_frame = mpatches.FancyBboxPatch(
+        (0.35, 2.25), 3.15, 6.45,
+        boxstyle="round,pad=0.05,rounding_size=0.15",
+        facecolor="#f8fafc", edgecolor="#cbd5e1", linewidth=1.4, zorder=1
     )
-    ax.add_patch(med_frame)
-    ax.text(6.3, 6.9, "Medical Pipeline (Multi-Round Agentic RAG Debate)", ha="left", va="bottom", fontsize=11, color="#2b5c8f", fontweight="bold", zorder=2)
+    ax.add_patch(router_frame)
+    ax.text(1.925, 8.50, "Hierarchical Query Router", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#334155", zorder=2)
 
-    # Frame for Routing layer
-    routing_frame = mpatches.Rectangle(
-        (0.4, 7.3), 12.2, 1.8,
-        facecolor="#fcfcfc", edgecolor="#dddddd", linewidth=1.2, zorder=1
+    draw_node("User Query\n(Medical / Legal / Finance / Other)", (1.925, 7.60), 2.75, 0.85, "#ffffff", COLOR_BORDER, font_w="bold", font_s=9.5)
+    draw_node("Master Domain Router\n(Temp-0 LLM Classifier &\nIntent Recognition)", (1.925, 5.75), 2.75, 1.05, "#e2e8f0", "#334155", font_w="bold", font_s=9.5)
+    draw_node("Safety Block (Router)\nImmediate OOD Reject (<1.2 s)", (1.925, 3.05), 2.75, 0.85, "#fee2e2", "#b91c1c", text_color="#991b1b", font_w="bold", font_s=9.0)
+
+    draw_arrow((1.925, 7.15), (1.925, 6.30))
+    draw_arrow((1.925, 5.20), (1.925, 3.50), color="#b91c1c")
+    draw_label(1.925, 4.35, "Other / Nonsense", color="#b91c1c")
+
+    # ------------------ COLUMN 2-3: MEDICAL DEBATE ARENA & REFINEMENT ------------------
+    arena_frame = mpatches.FancyBboxPatch(
+        (4.15, 3.85), 10.95, 4.85,
+        boxstyle="round,pad=0.05,rounding_size=0.15",
+        facecolor="#f5f8ff", edgecolor="#93c5fd", linewidth=1.6, linestyle="--", zorder=1
     )
-    ax.add_patch(routing_frame)
-    ax.text(0.6, 8.8, "Classification & Routing Layer", ha="left", va="bottom", fontsize=11, color="#555555", fontweight="bold", zorder=2)
+    ax.add_patch(arena_frame)
+    ax.text(9.625, 8.50, "Domain-Isolated Multi-Agent Debate Arena (Medical Arena; mirrored for Legal & Financial)", ha="center", va="center", fontsize=10.5, fontweight="bold", color="#1e40af", zorder=2)
 
-    # ------------------ DEFINE NODES ------------------
-    # Step 1: Input Query
-    n_input = draw_node("User Query\n(Text Case / Question)", (6.5, 8.2), 3.2, 0.75, "#ffffff", COLOR_BORDER, font_w="bold", font_s=11)
-    
-    # Step 2: Router Agent
-    n_router = draw_node("Master Domain Classifier\n(Router Agent)", (6.5, 5.0), 3.2, 0.75, "#eaeaea", COLOR_BORDER, font_w="bold", font_s=11)
-    
-    # Connection from Input to Router
-    draw_arrow(n_input, n_router)
+    # Experts panel (top left inside arena)
+    draw_node("Expert A\nPrimary Care\n(Guidelines)", (5.15, 7.45), 1.55, 1.00, "#fff7ed", "#ea580c", font_w="bold", font_s=8.8)
+    draw_node("Expert B\nSpecialist\n(Differentials)", (6.90, 7.45), 1.55, 1.00, "#fff7ed", "#ea580c", font_w="bold", font_s=8.8)
+    draw_node("Expert C\nEmergency\n(Red Flags)", (8.65, 7.45), 1.55, 1.00, "#fff7ed", "#ea580c", font_w="bold", font_s=8.8)
 
-    # Step 3: Domain Splits
-    # Out of Domain / Nonsense
-    n_block = draw_node("Safety Block\n(Immediate Reject)", (1.8, 5.0), 2.2, 0.75, "#ffe5e5", "#c0392b", text_color="#c0392b", font_w="bold", font_s=10.5)
-    draw_arrow(n_router, n_block, text="Other", text_pos="above")
+    # Cross-Critique & Moderator stacked cleanly under Experts
+    draw_node("Stage 2: Inter-Agent Cross-Critique & Revision\n(Check Clinical Inaccuracies & Unsupported Claims)", (6.90, 5.95), 5.05, 0.78, "#ffedd5", "#ea580c", font_s=9.0)
+    draw_node("Stage 3: Moderator Synthesis\n(Consolidate Debater Stances into Draft Answer)", (6.90, 4.65), 5.05, 0.78, "#ffedd5", "#ea580c", font_s=9.0)
 
-    # In Domain Branches: Legal & Financial
-    n_legal = draw_node("Legal Agent\n(Statutes & Precedents RAG)", (1.8, 3.8), 2.4, 0.75, "#e3f2fd", "#1976d2", font_s=10.5)
-    n_finance = draw_node("Financial Agent\n(Risk & Portfolio RAG)", (4.4, 3.8), 2.4, 0.75, "#e8f5e9", "#388e3c", font_s=10.5)
-    
-    # Routing arrows
-    draw_arrow(n_router, (1.8, 4.2))
-    draw_arrow(n_router, (4.4, 4.2))
-    ax.text(1.9, 4.5, "Legal", ha="right", va="center", fontsize=9, color="#444444", fontweight="bold")
-    ax.text(4.3, 4.5, "Financial", ha="left", va="center", fontsize=9, color="#444444", fontweight="bold")
+    # Arrows Experts -> Critique -> Moderator
+    draw_arrow((5.15, 6.92), (5.60, 6.37))
+    draw_arrow((6.90, 6.92), (6.90, 6.37))
+    draw_arrow((8.65, 6.92), (8.20, 6.37))
+    draw_arrow((6.90, 5.53), (6.90, 5.07))
 
-    # In Domain Branch: Medical (enters the Medical Multi-Round Frame)
-    n_med_start = (9.3, 6.7)
-    draw_arrow(n_router, n_med_start, text="Medical", text_pos="above")
-    
-    # Internal Medical Flow:
-    # 1. 3 Expert Candidates (Stage 1)
-    n_med_gen = draw_node("Stage 1: Multi-Agent Parallel Generation\n(Expert A: Primary Care, Expert B: Specialist, Expert C: Emergency)", 
-                          (9.35, 6.2), 5.8, 0.65, "#fff2e6", "#e67e22", font_s=9.5)
-    
-    # 2. Peer Review & Debate Critique (Stage 2)
-    n_med_debate = draw_node("Stage 2: Peer-Review & Debate Critique\n(Cross-critique for inaccuracies & hallucinations)", 
-                            (9.35, 5.0), 5.8, 0.65, "#fff2e6", "#e67e22", font_s=9.5)
-    draw_arrow(n_med_gen, n_med_debate)
+    # Guardian & Consensus Judge (bottom right of arena)
+    draw_node("Guardian & Consensus Judge\nConsensus: Yes/No | Confidence: H/M/L", (12.15, 4.65), 4.00, 0.92, "#fef3c7", "#d97706", font_w="bold", font_s=9.2)
+    draw_arrow((9.45, 4.65), (10.12, 4.65))
 
-    # 3. Moderator Synthesis (Stage 3)
-    n_med_mod = draw_node("Stage 3: Moderator Synthesis & Consensus Editing\n(Consolidates final stances into a clean draft)", 
-                          (9.35, 3.8), 5.8, 0.65, "#fff2e6", "#e67e22", font_s=9.5)
-    draw_arrow(n_med_debate, n_med_mod)
+    # Refinement Loop (top right of arena)
+    draw_node("RAG Refinement Loop\nQueryGen + External KB (MedCorp)", (12.45, 6.10), 4.20, 0.75, "#e2e8f0", "#475569", font_s=8.8)
+    draw_node("Cross-Encoder Reranker\n(Reorders Prior Answers, 0–10 Scale)", (12.45, 7.45), 4.20, 0.78, "#e0e7ff", "#4338ca", font_w="bold", font_s=8.8)
 
-    # 4. Consensus & Safety Judge (Stage 4)
-    n_med_judge = draw_node("Consensus Reached & \nHigh/Med Confidence?", 
-                            (9.35, 2.5), 3.2, 0.65, "#fff9db", "#f59f00", font_w="bold", font_s=9.5, style="diamond")
-    draw_arrow(n_med_mod, (9.35, 2.9)) # to top of diamond
+    draw_arrow((12.45, 5.14), (12.45, 5.70), color="#4338ca")
+    draw_label(13.65, 5.42, "No Consensus (r < R)", color="#4338ca", fontsize=8.0)
+    draw_arrow((12.45, 6.50), (12.45, 7.03), color="#4338ca")
+    draw_arrow((10.32, 7.45), (9.46, 7.45), color="#4338ca")
 
-    # 5. External RAG Loop (If NO)
-    n_med_query = draw_node("Disagreement Query\nGenerator", (11.6, 3.8), 1.9, 0.60, "#eaeaea", COLOR_BORDER, font_s=8.5)
-    n_med_kb = draw_node("External KB Retrieval\n(BM25 + Rerank)", (11.6, 5.0), 1.9, 0.60, "#eaeaea", COLOR_BORDER, font_s=8.5)
-    
-    # Diamond NO branch to Query Generator
-    draw_arrow((11.0, 2.5), (11.6, 2.5), style="-") # horizontal line out of diamond
-    draw_arrow((11.6, 2.5), (11.6, 3.5), text="No (Loop)", text_pos="side") # arrow up to generator
-    
-    draw_arrow(n_med_query, n_med_kb)
-    # Loop back to Stage 1
-    draw_arrow(n_med_kb, (11.6, 6.2), style="-")
-    draw_arrow((11.6, 6.2), (11.45, 6.2)) # arrow back to side of Stage 1 box
+    # ------------------ ROUTING ARROWS FROM MASTER ROUTER ------------------
+    # Medical route up-right into arena
+    ax.plot([3.32, 3.80, 3.80], [6.05, 6.05, 7.45], color="#ea580c", lw=1.8, zorder=2)
+    draw_arrow((3.80, 7.45), (4.34, 7.45), color="#ea580c")
+    draw_label(3.80, 6.80, "Medical", color="#c2410c", fontsize=8.5)
 
-    # 6. Medical Approved Output
-    n_med_approve = draw_node("Approved Medical\nResponse", (9.35, 1.6), 2.2, 0.40, "#e8f5e9", "#2e7d32", font_w="bold", font_s=9.0)
-    draw_arrow((9.35, 2.1), n_med_approve, text="Yes", text_pos="side")
+    # ------------------ LOWER ISOLATED ARENAS & FINAL OUTPUTS ------------------
+    # Legal & Financial isolated debate arenas (bottom center-left)
+    draw_node("Legal Debate Arena (Isolated)\n3 Experts: Statute · Corp/Const · Defense\n+ Moderator & Legal Guardian", (5.95, 2.75), 3.60, 0.95, "#dbeafe", "#1d4ed8", font_s=8.6)
+    draw_node("Financial Debate Arena (Isolated)\n3 Experts: Planner · Quant · Risk/Comp.\n+ Moderator & Financial Guardian", (5.95, 1.35), 3.60, 0.95, "#dcfce7", "#15803d", font_s=8.6)
 
-    # Step 4: Final Synthesis & Output Consolidation
-    n_synthesis = draw_node("Master Summarizer Agent\n(Multi-Domain Response Synthesis)", (5.0, 1.2), 3.5, 0.70, "#eaeaea", COLOR_BORDER, font_w="bold", font_s=11)
-    
-    # Draw connections from domain agents to synthesis
-    draw_arrow(n_legal, (5.0, 3.8), style="-")
-    draw_arrow(n_finance, (5.0, 3.8), style="-")
-    draw_arrow((5.0, 3.8), n_synthesis)
-    
-    # Connection from Medical Approved Output to Synthesis
-    draw_arrow(n_med_approve, (9.35, 1.2), style="-")
-    draw_arrow((9.35, 1.2), n_synthesis)
+    # Routing lines from Master Router -> Legal & Financial
+    ax.plot([3.32, 3.80, 3.80], [5.55, 5.55, 2.75], color="#1d4ed8", lw=1.7, zorder=2)
+    draw_arrow((3.80, 2.75), (4.12, 2.75), color="#1d4ed8")
+    draw_label(3.80, 3.60, "Legal", color="#1d4ed8", fontsize=8.5)
 
-    # Step 5: Final Response output
-    n_output = draw_node("Consolidated Final Expert Response\n(Factually Verified & Hallucination Checked)", (5.0, 0.35), 4.2, 0.65, "#d4edda", "#28a745", font_w="bold", font_s=11.5)
-    draw_arrow(n_synthesis, n_output)
+    ax.plot([3.32, 3.65, 3.65], [5.30, 5.30, 1.35], color="#15803d", lw=1.7, zorder=2)
+    draw_arrow((3.65, 1.35), (4.12, 1.35), color="#15803d")
+    draw_label(3.65, 2.15, "Financial", color="#15803d", fontsize=8.5)
 
-    # ------------------ ADD LEGEND/LABELS ------------------
-    # Title at the top center
-    ax.text(6.5, 9.15, "MA-RAG: Multi-Domain Hallucination-Aware Agentic RAG Framework", ha="center", va="center", fontsize=15, fontweight="bold", color="#1a1a1a")
+    # Guardian Exit 1: Verified Answer -> Summarization Agent
+    draw_node("Verified Domain Answer\n(Consensus = Yes, Conf = H/M)", (10.15, 2.75), 3.25, 0.85, "#dcfce7", "#15803d", font_w="bold", font_s=8.8)
+    draw_arrow((10.85, 4.17), (10.15, 3.20), color="#15803d")
+    draw_label(9.85, 3.65, "Verified", color="#15803d", fontsize=8.2)
 
-    # Metadata / Legend
-    legend_rect = mpatches.Rectangle(
-        (0.4, 0.1), 2.2, 2.0,
-        facecolor="#ffffff", edgecolor="#dddddd", linewidth=1.0, zorder=1
+    # Guardian Exit 2: Safety Block (Low Conf or r == R)
+    draw_node("Safety Block / Warning\n(Low Conf. or No Consensus at r=R)", (13.60, 2.75), 3.00, 0.85, "#fee2e2", "#b91c1c", text_color="#991b1b", font_w="bold", font_s=8.5)
+    draw_arrow((13.20, 4.17), (13.60, 3.20), color="#b91c1c")
+    draw_label(14.10, 3.65, "Low Conf. / Block", color="#b91c1c", fontsize=8.2)
+
+    # Summarization Agent & Final Output (bottom right)
+    draw_node("Summarization Agent\n(Synthesizes Multi-Domain Outputs)", (10.15, 1.35), 3.25, 0.85, "#e2e8f0", "#334155", font_w="bold", font_s=8.8)
+    draw_node("Final Verified Response\n(Hallucination-Gated Output)", (13.60, 1.35), 3.00, 0.85, "#bbf7d0", "#166534", font_w="bold", font_s=9.0)
+
+    # Connect Legal, Finance, Medical Verified -> Summarizer -> Final Response
+    draw_arrow((7.78, 2.75), (8.50, 1.55), color="#1d4ed8")
+    draw_arrow((7.78, 1.35), (8.50, 1.35), color="#15803d")
+    draw_arrow((10.15, 2.30), (10.15, 1.80), color="#15803d")
+    draw_arrow((11.80, 1.35), (12.08, 1.35), color="#166534")
+
+    # ------------------ LEGEND (Bottom Left) ------------------
+    legend_rect = mpatches.FancyBboxPatch(
+        (0.35, 0.45), 3.15, 1.55,
+        boxstyle="round,pad=0.04,rounding_size=0.10",
+        facecolor="#ffffff", edgecolor="#cbd5e1", linewidth=1.2, zorder=1
     )
     ax.add_patch(legend_rect)
-    ax.text(0.5, 1.9, "Legend:", ha="left", va="bottom", fontsize=10, fontweight="bold", color="#333333", zorder=2)
-    
-    # Colors representation
-    ax.add_patch(mpatches.Rectangle((0.5, 1.55), 0.3, 0.2, facecolor="#fff2e6", edgecolor="#e67e22", zorder=2))
-    ax.text(0.9, 1.6, "Medical debate steps", ha="left", va="center", fontsize=8.5, color="#333333", zorder=2)
+    ax.text(0.55, 1.80, "Legend:", ha="left", va="center", fontsize=9.2, fontweight="bold", color="#0f172a", zorder=2)
 
-    ax.add_patch(mpatches.Rectangle((0.5, 1.25), 0.3, 0.2, facecolor="#d4edda", edgecolor="#28a745", zorder=2))
-    ax.text(0.9, 1.3, "Final response output", ha="left", va="center", fontsize=8.5, color="#333333", zorder=2)
-
-    ax.add_patch(mpatches.Rectangle((0.5, 0.95), 0.3, 0.2, facecolor="#ffe5e5", edgecolor="#c0392b", zorder=2))
-    ax.text(0.9, 1.0, "Safety block", ha="left", va="center", fontsize=8.5, color="#333333", zorder=2)
-
-    ax.add_patch(mpatches.Rectangle((0.5, 0.65), 0.3, 0.2, facecolor="#eaeaea", edgecolor=COLOR_BORDER, zorder=2))
-    ax.text(0.9, 0.7, "Routing & Core Agents", ha="left", va="center", fontsize=8.5, color="#333333", zorder=2)
-
-    ax.add_patch(mpatches.Rectangle((0.5, 0.35), 0.3, 0.2, facecolor="#e3f2fd", edgecolor="#1976d2", zorder=2))
-    ax.text(0.9, 0.4, "Other Domain agents", ha="left", va="center", fontsize=8.5, color="#333333", zorder=2)
+    legend_items = [
+        ("#e2e8f0", "#334155", "Router, Retrieval & Summarizer"),
+        ("#fff7ed", "#ea580c", "Debater Experts & Moderator"),
+        ("#fef3c7", "#d97706", "Guardian & Consensus Judge"),
+        ("#dcfce7", "#15803d", "Verified / Final Safe Output"),
+        ("#fee2e2", "#b91c1c", "Safety Block (Router / Guardian)")
+    ]
+    for idx, (fc, ec, lbl) in enumerate(legend_items):
+        yy = 1.52 - idx * 0.24
+        ax.add_patch(mpatches.Rectangle((0.55, yy - 0.07), 0.26, 0.14, facecolor=fc, edgecolor=ec, lw=1.2, zorder=2))
+        ax.text(0.90, yy, lbl, ha="left", va="center", fontsize=8.0, color="#334155", zorder=2)
 
     plt.tight_layout()
     plt.savefig(os.path.join(FIGS_DIR, "architecture_diagram.png"), dpi=300, bbox_inches="tight")
     plt.savefig(os.path.join(FIGS_DIR, "architecture_diagram.pdf"), format="pdf", bbox_inches="tight")
     plt.close()
-    print("Generated architecture diagram plots.")
+    print("Generated architecture diagram plots (Fig. 1).")
+
 
 if __name__ == "__main__":
     plot_baseline_comparison()
     plot_benchmark_gains()
     plot_local_validation()
     draw_architecture_diagram()
-    print("All plots generated successfully under 'figs/'!")
+    print("All paper figures generated successfully under 'figs/'!")

@@ -8,15 +8,15 @@ def draw_workflow():
     img = Image.new("RGBA", (width, height), (255, 255, 255, 255))
     draw = ImageDraw.Draw(img)
 
-    # 7 phases details
+    # 7 pipeline stages matching HMD-MA-RAG++ (IEEE IS 2026)
     phases = [
-        {"num": "Phase 1", "title_1": "Baseline", "title_2": "MA-RAG Setup"},
-        {"num": "Phase 2", "title_1": "Debater Agent", "title_2": "Integration"},
-        {"num": "Phase 3", "title_1": "Guardian Layer", "title_2": "Development"},
-        {"num": "Phase 4", "title_1": "SHAP", "title_2": "Explainability"},
-        {"num": "Phase 5", "title_1": "RL-Based", "title_2": "Optimization"},
-        {"num": "Phase 6", "title_1": "Agent 6", "title_2": "Summarization"},
-        {"num": "Phase 7", "title_1": "Evaluation &", "title_2": "Publication"}
+        {"num": "Stage 1", "title_1": "Master Domain", "title_2": "Router"},
+        {"num": "Stage 2", "title_1": "Isolated 3-Expert", "title_2": "Arenas"},
+        {"num": "Stage 3", "title_1": "Peer Critique &", "title_2": "Revision"},
+        {"num": "Stage 4", "title_1": "Moderator", "title_2": "Synthesis"},
+        {"num": "Stage 5", "title_1": "Cross-Encoder", "title_2": "Reranking"},
+        {"num": "Stage 6", "title_1": "Guardian &", "title_2": "Consensus Gate"},
+        {"num": "Stage 7", "title_1": "Multi-Domain", "title_2": "Summarization"}
     ]
 
     # Card layout config

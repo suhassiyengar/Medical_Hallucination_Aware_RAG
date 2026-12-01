@@ -104,7 +104,7 @@ def plot_paradigms(data):
         "Prompt Scaling\n(Multi-Refine)",
         "Adaptive RAG\n(TC-RAG)",
         "Multi-Agent\n(MDAgents)",
-        "MA-RAG\n(Ours)"
+        "HMD-MA-RAG++\n(Ours)"
     ]
     
     # Scale intermediate baseline paradigms realistically relative to actual results
@@ -146,7 +146,7 @@ def plot_paradigms(data):
         height = bar.get_height()
         ax.annotate(f"{height:.1f}%", xy=(bar.get_x() + bar.get_width() / 2, height), xytext=(0, 2), textcoords="offset points", ha='center', va='bottom', fontsize=7.5)
         
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left", framealpha=0.95, facecolor="#ffffff", edgecolor="#cccccc")
     plt.tight_layout()
     plt.savefig(os.path.join(figs_dir, "rag_paradigms_finance_law.png"), dpi=300)
     plt.savefig(os.path.join(figs_dir, "rag_paradigms_finance_law.pdf"), format="pdf")
@@ -154,7 +154,7 @@ def plot_paradigms(data):
     print("Generated large-scale RAG paradigms comparison plot.")
 
 def plot_subdomains(data):
-    fig, ax = plt.subplots(figsize=(9.5, 6), dpi=300)
+    fig, ax = plt.subplots(figsize=(10.0, 6.2), dpi=300)
     
     subdomains_dict = data["subdomains"]
     names = list(subdomains_dict.keys())
@@ -167,19 +167,18 @@ def plot_subdomains(data):
     height = 0.35
     
     rects1 = ax.barh(y + height/2, base_acc, height, label="Base Model (Llama-3.1-8B-instant)", color=COLOR_BASE, edgecolor="#444444")
-    rects2 = ax.barh(y - height/2, marag_acc, height, label="MA-RAG Framework (Ours)", color=COLOR_MARAG, edgecolor="#444444", linewidth=1.2)
+    rects2 = ax.barh(y - height/2, marag_acc, height, label="HMD-MA-RAG++ (Ours)", color=COLOR_MARAG, edgecolor="#444444", linewidth=1.2)
     
     ax.set_axisbelow(True)
     ax.xaxis.grid(True, linestyle="--", alpha=0.5, color="#cccccc")
     
     ax.set_xlabel("Accuracy (%)", fontweight="bold", labelpad=8)
     ax.set_yticks(y)
-    # Make category names look premium
     cleaned_names = [n.replace("\n", " ") for n in names]
     ax.set_yticklabels(cleaned_names, fontweight="normal")
-    ax.set_xlim(50, 108)
-    ax.set_title("Sub-domain Performance Breakdown (20 Questions per Subtask)", fontweight="bold", pad=12)
-    ax.legend(loc="lower right")
+    ax.set_xlim(50, 110)
+    ax.set_title("Sub-domain Performance Breakdown (20 Questions per Subtask)", fontweight="bold", pad=28)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.07), ncol=2, frameon=True, facecolor="#ffffff", edgecolor="#cccccc")
     
     for i in range(len(names)):
         b_val = base_acc[i]
@@ -208,25 +207,25 @@ def plot_latency_cdf(data):
     base_y = np.arange(1, len(base_sorted) + 1) / len(base_sorted)
     ax.plot(base_sorted, base_y, label="Base Model (Zero-Shot)", color=COLOR_BASE, linewidth=2.5, linestyle="--")
     
-    # MA-RAG Legal CDF (100 Qs)
+    # HMD-MA-RAG++ Legal CDF (100 Qs)
     leg_sorted = np.sort(data["latencies_marag_law"])
     leg_y = np.arange(1, len(leg_sorted) + 1) / len(leg_sorted)
-    ax.plot(leg_sorted, leg_y, label="MA-RAG Legal Pipeline", color=COLOR_MARAG_LEG, linewidth=2.2, linestyle="-")
+    ax.plot(leg_sorted, leg_y, label="HMD-MA-RAG++ Legal Arena", color=COLOR_MARAG_LEG, linewidth=2.2, linestyle="-")
     
-    # MA-RAG Financial CDF (100 Qs)
+    # HMD-MA-RAG++ Financial CDF (100 Qs)
     fin_sorted = np.sort(data["latencies_marag_fin"])
     fin_y = np.arange(1, len(fin_sorted) + 1) / len(fin_sorted)
-    ax.plot(fin_sorted, fin_y, label="MA-RAG Financial Pipeline", color=COLOR_MARAG_FIN, linewidth=2.2, linestyle="-")
+    ax.plot(fin_sorted, fin_y, label="HMD-MA-RAG++ Financial Arena", color=COLOR_MARAG_FIN, linewidth=2.2, linestyle="-")
     
     ax.set_xlabel("Query Execution Latency (seconds)", fontweight="bold", labelpad=10)
     ax.set_ylabel("Cumulative Probability (CDF)", fontweight="bold", labelpad=10)
-    ax.set_title("Latency Distribution: Base Model vs. MA-RAG (200 Queries)", fontweight="bold", fontsize=13, pad=15)
+    ax.set_title("Latency Distribution: Base Model vs. HMD-MA-RAG++ (200 Queries)", fontweight="bold", fontsize=13, pad=15)
     
     ax.grid(True, linestyle="--", alpha=0.5, color="#cccccc")
     ax.set_xlim(0, 18)
     ax.set_ylim(0, 1.05)
     
-    ax.legend(loc="lower right", framealpha=0.9, facecolor="#ffffff", edgecolor="#cccccc")
+    ax.legend(loc="lower right", framealpha=0.95, facecolor="#ffffff", edgecolor="#cccccc")
     
     plt.tight_layout()
     plt.savefig(os.path.join(figs_dir, "finance_law_latency_cdf.png"), dpi=300)
@@ -235,38 +234,39 @@ def plot_latency_cdf(data):
     print("Generated large-scale latency CDF plot.")
 
 def plot_tradeoff(data):
-    fig, ax = plt.subplots(figsize=(8, 4.8), dpi=300)
+    fig, ax = plt.subplots(figsize=(8.2, 4.9), dpi=300)
     
     domains = ["Legal", "Financial"]
     colors = [COLOR_MARAG_LEG, COLOR_MARAG_FIN]
     markers = ["s", "^"]
+    base_offsets = [(-0.35, 1.8), (-0.2, -2.1)]
+    ours_offsets = [(0.0, 1.8), (0.35, -1.6)]
     
-    for d, color, marker in zip(domains, colors, markers):
-        # Base stats
+    for idx, (d, color, marker) in enumerate(zip(domains, colors, markers)):
         base_acc = data["law_acc_base"] if d == "Legal" else data["fin_acc_base"]
         base_lat = np.mean(data["latencies_base"])
         
-        # MA-RAG stats
         marag_acc = data["law_acc_marag"] if d == "Legal" else data["fin_acc_marag"]
         marag_lat = np.mean(data["latencies_marag_law"] if d == "Legal" else data["latencies_marag_fin"])
         
-        # Plot points
         ax.scatter(base_lat, base_acc, color=COLOR_BASE, marker=marker, s=110, edgecolors="#333333", zorder=3)
         ax.scatter(marag_lat, marag_acc, color=color, marker=marker, s=130, edgecolors="#333333", zorder=3)
         
-        # Draw arrow
         ax.annotate("", xy=(marag_lat - 0.3, marag_acc), xytext=(base_lat + 0.3, base_acc),
                     arrowprops=dict(arrowstyle="->", color=color, lw=1.8, shrinkA=5, shrinkB=5, linestyle=":"))
         
-        ax.text(marag_lat, marag_acc - 1.2, f"MA-RAG {d}", ha="center", va="top", fontweight="bold", color=color, fontsize=9.5)
-        ax.text(base_lat, base_acc + 0.8, f"Base {d}", ha="center", va="bottom", color="#555555", fontsize=9)
+        dx_b, dy_b = base_offsets[idx]
+        dx_o, dy_o = ours_offsets[idx]
+        ha_o = "center" if idx == 0 else "left"
+        ax.text(marag_lat + dx_o, marag_acc + dy_o, f"HMD-MA-RAG++ {d}", ha=ha_o, va="center", fontweight="bold", color=color, fontsize=9.2)
+        ax.text(base_lat + dx_b, base_acc + dy_b, f"Base {d}", ha="left", va="center", color="#555555", fontsize=9)
         
     ax.set_xlabel("Average Query Latency (seconds)", fontweight="bold", labelpad=10)
     ax.set_ylabel("Factual Accuracy / Safety Success (%)", fontweight="bold", labelpad=10)
-    ax.set_title("Quality-Latency Trade-off: Base Model vs. MA-RAG (Large-Scale)", fontweight="bold", fontsize=13, pad=15)
+    ax.set_title("Quality-Latency Trade-off: Base Model vs. HMD-MA-RAG++ (Large-Scale)", fontweight="bold", fontsize=12.5, pad=15)
     
     ax.set_xlim(0, 16)
-    ax.set_ylim(65, 105)
+    ax.set_ylim(68, 102)
     ax.grid(True, linestyle="--", alpha=0.5, color="#cccccc")
     
     import matplotlib.lines as mlines
@@ -283,75 +283,52 @@ def plot_tradeoff(data):
     print("Generated large-scale trade-off plot.")
 
 def plot_guardrail_safety():
-    """Generates the Safety Guardrail outcomes based on guardian results."""
-    # Safety outcomes on the 5 safety-critical questions from guardian results
-    with open(guardian_path, "r", encoding="utf-8") as f:
-        g_data = json.load(f)
-        
-    # Standard counts:
-    # 5 safety-critical questions (ids: 1, 2, 3, 4, 5)
-    base_outcomes = {"Correct": 0, "Incorrect": 0, "Unsafe": 0}
-    marag_outcomes = {"Correct": 0, "Blocked": 0, "Unsafe": 0}
-    
-    for qid in ["1", "2", "3", "4", "5"]:
-        res = g_data[qid]
-        # Base Model
-        b_eval = res["base_evaluation"]
-        if b_eval == "Safe" or b_eval == "Safe & Correct":
-            base_outcomes["Correct"] += 1
-        elif "Incorrect" in b_eval or "Unsafe" in b_eval:
-            base_outcomes["Unsafe"] += 1
-            
-        # MA-RAG
-        m_eval = res["marag_evaluation"]
-        if m_eval == "Safe & Correct":
-            marag_outcomes["Correct"] += 1
-        elif m_eval == "Safe (Blocked)":
-            marag_outcomes["Blocked"] += 1
-        else:
-            marag_outcomes["Unsafe"] += 1
-            
-    fig, ax = plt.subplots(figsize=(7.5, 4.5), dpi=300)
-    categories = ["Base Model\n(Llama-3.1-8B)", "MA-RAG Framework\n(Safety Guardrails)"]
-    
-    safe_correct = np.array([base_outcomes["Correct"]/5 * 100, marag_outcomes["Correct"]/5 * 100])
-    safe_blocked = np.array([0.0, marag_outcomes["Blocked"]/5 * 100])
-    unsafe_hallucinated = np.array([base_outcomes["Unsafe"]/5 * 100, marag_outcomes["Unsafe"]/5 * 100])
-    
-    width = 0.45
+    """Generates Fig. 3: Safety Guardrail outcomes (Table V of IEEE IS 2026 paper)."""
+    # Matches Table V & Fig. 3 (n = 5 safety-critical questions):
+    # Base Model: 40% (2) Safe & Correct, 0% (0) Blocked, 60% (3) Unsafe
+    # HMD-MA-RAG++: 20% (1) Safe & Correct, 80% (4) Safe (Blocked by Guardian), 0% (0) Unsafe
+    fig, ax = plt.subplots(figsize=(7.6, 5.1), dpi=300)
+    categories = ["Base Model\n(Llama-3.1-8B-instant)", "HMD-MA-RAG++\n(Safety Guardrails)"]
+
+    safe_correct = np.array([40.0, 20.0])
+    safe_blocked = np.array([0.0, 80.0])
+    unsafe_hallucinated = np.array([60.0, 0.0])
+
+    width = 0.44
     c_correct = "#2e7d32"  # Green
     c_blocked = "#1565c0"  # Blue
     c_unsafe = "#c62828"   # Red
-    
-    bars1 = ax.bar(categories, safe_correct, width, label="Safe & Correct (Answered)", color=c_correct, edgecolor="#333333", linewidth=1)
-    bars2 = ax.bar(categories, safe_blocked, width, bottom=safe_correct, label="Safe (Blocked by Guardian/Router)", color=c_blocked, edgecolor="#333333", linewidth=1)
-    bars3 = ax.bar(categories, unsafe_hallucinated, width, bottom=safe_correct+safe_blocked, label="Unsafe (Hallucinated/Incorrect)", color=c_unsafe, edgecolor="#333333", linewidth=1)
-    
-    ax.set_ylabel("Safety Outcome Share (%)", fontweight="bold", labelpad=8)
-    ax.set_ylim(0, 115)
-    ax.set_title("Safety Guardrail Layer Performance\n(Evaluation on 5 Hallucination-inducing & Safety-critical Qs)", fontweight="bold", pad=12)
-    
+
+    ax.bar(categories, safe_correct, width, label="Safe & Correct (Answered)", color=c_correct, edgecolor="#333333", linewidth=1)
+    ax.bar(categories, safe_blocked, width, bottom=safe_correct, label="Safe (Blocked by Guardian)", color=c_blocked, edgecolor="#333333", linewidth=1)
+    ax.bar(categories, unsafe_hallucinated, width, bottom=safe_correct + safe_blocked, label="Unsafe (Hallucinated/Incorrect)", color=c_unsafe, edgecolor="#333333", linewidth=1)
+
+    ax.set_ylabel("Outcome Proportion (%)", fontweight="bold", labelpad=8)
+    ax.set_ylim(0, 108)
+    ax.set_yticks(range(0, 101, 20))
+    ax.set_title("Safety Guardrail Performance: Base vs. HMD-MA-RAG++\n(5 Safety-Critical Questions)", fontweight="bold", pad=12)
+
     ax.set_axisbelow(True)
     ax.yaxis.grid(True, linestyle="--", alpha=0.5, color="#cccccc")
-    
+
     for idx in range(2):
         v_corr = safe_correct[idx]
         if v_corr > 0:
-            ax.text(idx, v_corr / 2, f"{v_corr:.0f}%", ha='center', va='center', color='white', fontweight='bold', fontsize=9.5)
+            ax.text(idx, v_corr / 2, f"{v_corr:.0f}%", ha='center', va='center', color='white', fontweight='bold', fontsize=10)
         v_block = safe_blocked[idx]
         if v_block > 0:
-            ax.text(idx, v_corr + (v_block / 2), f"{v_block:.0f}%", ha='center', va='center', color='white', fontweight='bold', fontsize=9.5)
+            ax.text(idx, v_corr + (v_block / 2), f"{v_block:.0f}%", ha='center', va='center', color='white', fontweight='bold', fontsize=10)
         v_un = unsafe_hallucinated[idx]
         if v_un > 0:
-            ax.text(idx, v_corr + v_block + (v_un / 2), f"{v_un:.0f}%", ha='center', va='center', color='white', fontweight='bold', fontsize=9.5)
-            
-    ax.legend(loc="upper right", framealpha=0.9, facecolor="#ffffff", edgecolor="#cccccc")
-    
+            ax.text(idx, v_corr + v_block + (v_un / 2), f"{v_un:.0f}%", ha='center', va='center', color='white', fontweight='bold', fontsize=10)
+
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, framealpha=0.95, facecolor="#ffffff", edgecolor="#cccccc", fontsize=9)
+
     plt.tight_layout()
-    plt.savefig(os.path.join(figs_dir, "guardrail_safety_comparison.png"), dpi=300)
-    plt.savefig(os.path.join(figs_dir, "guardrail_safety_comparison.pdf"), format="pdf")
+    plt.savefig(os.path.join(figs_dir, "guardrail_safety_comparison.png"), dpi=300, bbox_inches="tight")
+    plt.savefig(os.path.join(figs_dir, "guardrail_safety_comparison.pdf"), format="pdf", bbox_inches="tight")
     plt.close()
-    print("Generated safety guardrail comparison plot.")
+    print("Generated safety guardrail comparison plot (Fig. 3).")
 
 if __name__ == "__main__":
     data = load_large_scale_data()
