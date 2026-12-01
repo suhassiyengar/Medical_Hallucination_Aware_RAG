@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+message: "If you use this software or benchmark extensions, please cite our conference paper as well as the upstream MA-RAG work."
+title: "TODO: Your Conference Paper Title (Hallucination-Aware Multi-Domain Agentic RAG)"
+type: software
+authors:
+  - family-names: "Iyengar"
+    given-names: "Suhas Sreenath"
+    email: "suhassiyengar@gmail.com"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "TODO: Your Institution"
+  # - family-names: "TODO-CoAuthor-Last"
+  #   given-names: "TODO-CoAuthor-First"
+  #   affiliation: "TODO: Co-Author Institution"
+license: "Apache-2.0"
+repository-code: "https://github.com/suhassiyengar/Medical_Hallucination_Aware_RAG"
+keywords:
+  - retrieval-augmented generation
+  - multi-agent debate
+  - hallucination detection
+  - medical ai
+  - legal ai
+  - financial ai
+preferred-citation:
+  type: conference-paper
+  title: "TODO: Your Conference Paper Title"
+  authors:
+    - family-names: "Iyengar"
+      given-names: "Suhas Sreenath"
+    # - family-names: "TODO-CoAuthor-Last"
+    #   given-names: "TODO-CoAuthor-First"
+  collection-title: "Proceedings of TODO: Conference Name and Acronym"
+  year: 2026
+  # doi: "TODO: 10.xxxx/xxxxxx"
+  # url: "https://TODO-paper-url"
+references:
+  - type: conference-paper
+    title: "From Conflict to Consensus: Boosting Medical Reasoning via Multi-Round Agentic RAG"
+    authors:
+      - family-names: "Wu"
+        given-names: "Wenhao"
+      - family-names: "Tang"
+        given-names: "Zhentao"
+      - family-names: "Li"
+        given-names: "Yafu"
+      - family-names: "Kai"
+        given-names: "Shixiong"
+      - family-names: "Yuan"
+        given-names: "Mingxuan"
+      - family-names: "Sun"
+        given-names: "Zhenhong"
+      - family-names: "Chen"
+        given-names: "Chunlin"
+      - family-names: "Wang"
+        given-names: "Zhi"
+    collection-title: "Forty-third International Conference on Machine Learning"
+    year: 2026
+    url: "https://arxiv.org/abs/2603.03292"

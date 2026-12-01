@@ -1,7 +1,62 @@
-__pycache__/
-temp.*
-temp/
-wandb/
-runs/
-.*/
+# Environments & secrets
 .env
+.env.*
+!.env.sample
+.venv/
+venv/
+env/
+ENV/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Experiment runs, logs & temporary files
+runs/
+wandb/
+temp/
+temp.*
+*.log
+
+# Large external corpora, vector indexes & model weights (>50 MB)
+corpus/
+checkpoints/
+models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.faiss
+*.index
+*.npy
+*.npz
+
+# Internal / personal presentation artifacts & logos
+generate_intern_ppt.py
+pes_logo.png
+pilabs_logo.png
+MA_RAG_Interim_Presentation.pdf
+MA_RAG_Interim_Presentation.pptx
+ma_rag_presentation.pdf
+ma_rag_presentation.pptx
+validation_tables_presentation.pdf
+validation_tables_presentation.pptx
+*.pptx
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+*.bak

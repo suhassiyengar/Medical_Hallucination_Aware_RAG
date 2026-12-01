@@ -1,0 +1,29 @@
+Data, Benchmarks, Figures, and Documentation License
+======================================================
+
+Unless otherwise noted below, all original documentation, generated figures,
+validation summaries, and newly authored benchmark files in this repository
+(including `validation_matrix.md`, `datasets/finance_law_benchmark.json`,
+`datasets/large_scale_finance_law_benchmark.json`, and original figures in
+`figs/`) are licensed under the Creative Commons Attribution 4.0 International
+License (CC BY 4.0).
+
+To view a copy of this license, visit:
+https://creativecommons.org/licenses/by/4.0/
+
+Third-Party Datasets & Upstream Assets
+--------------------------------------
+The following files originate from external research projects and remain subject
+to their respective original licenses and terms of use:
+
+- `datasets/MedQA.json`
+- `datasets/MedMCQA.json`
+- `datasets/MedBullets.json`
+- `datasets/MMLU-PRO.json`
+- `datasets/MedXpertQA.json`
+- `datasets/MedExpQA.json`
+- `datasets/NEJM.json`
+- `figs/method.png` and `figs/main_results.png` (from NJU-RL/MA-RAG)
+
+Before redistributing or using any third-party dataset commercially, verify the
+terms set by the original dataset authors and publishers.

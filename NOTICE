@@ -1,0 +1,15 @@
+NOTICE
+======
+
+This repository extends the upstream MA-RAG framework:
+  - Repository: https://github.com/NJU-RL/MA-RAG
+  - Paper: "From Conflict to Consensus: Boosting Medical Reasoning via Multi-Round Agentic RAG" (ICML 2026, arXiv:2603.03292)
+  - Authors: Wenhao Wu, Zhentao Tang, Yafu Li, Shixiong Kai, Mingxuan Yuan, Zhenhong Sun, Chunlin Chen, Zhi Wang
+
+Note: At the time this extension was forked/cloned (commit 423f031), the upstream
+NJU-RL/MA-RAG repository did not include a LICENSE file. Please verify upstream
+licensing terms with the NJU-RL/MA-RAG authors before public redistribution if
+applicable.
+
+The retrieval microservice (`microservice/RetrievalSystem.py`) also incorporates
+components adapted from MedRAG (https://github.com/Teddy-XiongGZ/MedRAG).
